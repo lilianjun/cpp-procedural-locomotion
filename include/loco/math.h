@@ -140,6 +140,19 @@ class Vec3 {
     z += (v.z - z) * alpha;
     return *this;
   }
+  Vec3& lerpVectors(const Vec3& a, const Vec3& b, double alpha) {
+    x = a.x + (b.x - a.x) * alpha;
+    y = a.y + (b.y - a.y) * alpha;
+    z = a.z + (b.z - a.z) * alpha;
+    return *this;
+  }
+  Vec3& addScaledVector(const Vec3& v, double s) {
+    x += v.x * s;
+    y += v.y * s;
+    z += v.z * s;
+    return *this;
+  }
+  Vec3& setFromMatrixPosition(const Mat4& m);
   double angleTo(const Vec3& v) const {
     const double denominator = std::sqrt(lengthSq() * v.lengthSq());
     if (denominator == 0) return kPi / 2.0;
@@ -476,6 +489,9 @@ class Mat4 {
   }
   Mat4& multiply(const Mat4& m) { return multiplyMatrices(*this, m); }
   Mat4& premultiply(const Mat4& m) { return multiplyMatrices(m, *this); }
+  // Inverts this matrix (adjugate / determinant; a singular matrix becomes
+  // all zeros, as in THREE.Matrix4.invert).
+  Mat4& invert();
   Mat4& multiplyMatrices(const Mat4& a, const Mat4& b) {
     const double* ae = a.e;
     const double* be = b.e;
@@ -518,6 +534,47 @@ class Mat4 {
     return true;
   }
 };
+
+inline Vec3& Vec3::setFromMatrixPosition(const Mat4& m) {
+  x = m.e[12];
+  y = m.e[13];
+  z = m.e[14];
+  return *this;
+}
+
+inline Mat4& Mat4::invert() {
+  // Cofactor-based adjugate (same result as THREE.Matrix4.invert).
+  const auto det3 = [](double a, double b, double c, double d, double e, double f, double g, double h, double i) {
+    return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+  };
+  // Rows of the matrix (m is column-major: e[col*4+row]).
+  const double m11 = e[0], m12 = e[4], m13 = e[8], m14 = e[12];
+  const double m21 = e[1], m22 = e[5], m23 = e[9], m24 = e[13];
+  const double m31 = e[2], m32 = e[6], m33 = e[10], m34 = e[14];
+  const double m41 = e[3], m42 = e[7], m43 = e[11], m44 = e[15];
+  const double c11 = det3(m22, m23, m24, m32, m33, m34, m42, m43, m44);
+  const double c12 = -det3(m21, m23, m24, m31, m33, m34, m41, m43, m44);
+  const double c13 = det3(m21, m22, m24, m31, m32, m34, m41, m42, m44);
+  const double c14 = -det3(m21, m22, m23, m31, m32, m33, m41, m42, m43);
+  const double det = m11 * c11 + m12 * c12 + m13 * c13 + m14 * c14;
+  if (det == 0) return set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+  const double inv = 1.0 / det;
+  const double c21 = -det3(m12, m13, m14, m32, m33, m34, m42, m43, m44);
+  const double c22 = det3(m11, m13, m14, m31, m33, m34, m41, m43, m44);
+  const double c23 = -det3(m11, m12, m14, m31, m32, m34, m41, m42, m44);
+  const double c24 = det3(m11, m12, m13, m31, m32, m33, m41, m42, m43);
+  const double c31 = det3(m12, m13, m14, m22, m23, m24, m42, m43, m44);
+  const double c32 = -det3(m11, m13, m14, m21, m23, m24, m41, m43, m44);
+  const double c33 = det3(m11, m12, m14, m21, m22, m24, m41, m42, m44);
+  const double c34 = -det3(m11, m12, m13, m21, m22, m23, m41, m42, m43);
+  const double c41 = -det3(m12, m13, m14, m22, m23, m24, m32, m33, m34);
+  const double c42 = det3(m11, m13, m14, m21, m23, m24, m31, m33, m34);
+  const double c43 = -det3(m11, m12, m14, m21, m22, m24, m31, m32, m34);
+  const double c44 = det3(m11, m12, m13, m21, m22, m23, m31, m32, m33);
+  // Inverse = transpose of the cofactor matrix, divided by det.
+  return set(c11 * inv, c21 * inv, c31 * inv, c41 * inv, c12 * inv, c22 * inv, c32 * inv, c42 * inv, c13 * inv,
+             c23 * inv, c33 * inv, c43 * inv, c14 * inv, c24 * inv, c34 * inv, c44 * inv);
+}
 
 inline Vec3& Vec3::applyQuaternion(const Quat& q) {
   const double x = this->x, y = this->y, z = this->z;

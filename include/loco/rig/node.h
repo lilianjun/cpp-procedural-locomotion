@@ -69,6 +69,14 @@ class Node {
     matrixWorld.decompose(p, out, s);
     return out;
   }
+  // THREE.Object3D.worldToLocal: converts a world-space vector to this
+  // object's local space (updates the world matrix first).
+  Vec3& worldToLocal(Vec3& v) {
+    updateWorldMatrix(true, false);
+    Mat4 inv(matrixWorld);
+    inv.invert();
+    return v.applyMatrix4(inv);
+  }
 };
 
 }  // namespace loco
