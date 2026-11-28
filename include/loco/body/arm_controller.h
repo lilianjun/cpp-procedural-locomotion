@@ -18,11 +18,6 @@
 
 namespace loco {
 
-// Finger curl of the open hand of the touch gesture (see TouchController).
-// Same value as TOUCH_FINGER_CURL in TouchController.ts; to be unified when
-// TouchController is ported.
-inline constexpr double TOUCH_FINGER_CURL = 0.2;
-
 // Pose of the arms (degrees); allows varying it, e.g. between walking and
 // running.
 struct ArmPose {

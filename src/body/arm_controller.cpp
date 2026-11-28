@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "loco/body/touch_controller.h"
 #include "loco/core/pose.h"
 
 namespace loco {
