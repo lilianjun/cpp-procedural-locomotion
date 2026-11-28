@@ -1,2 +1,0 @@
-/usr/bin/ar qc libloco.a CMakeFiles/loco.dir/src/config.cpp.o CMakeFiles/loco.dir/src/rig/human_rig.cpp.o
-/usr/bin/ranlib libloco.a
