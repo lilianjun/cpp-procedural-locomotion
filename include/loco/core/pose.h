@@ -22,10 +22,16 @@ void updateDown(Node* ancestor, Node* obj);
 inline void updateSubtree(Node* obj) { obj->updateWorldMatrix(false, true); }
 
 // World position of `obj`, read from its matrix (must be up to date).
-inline Vec3 worldPosition(Node* obj, Vec3& out) { return out.setFromMatrixPosition(obj->matrixWorld); }
+// Returns `out` itself (the same object), matching the TS three.js
+// convention: callers chain in-place mutations on the result
+// (e.g. `worldPosition(hips, tmp).add(shift)`), and they must land in `out`.
+// (Returning by value used to silently drop those mutations — see
+// docs/deviations_tests.md — because the chain then modified a copy.)
+inline Vec3& worldPosition(Node* obj, Vec3& out) { return out.setFromMatrixPosition(obj->matrixWorld); }
 
 // World rotation of `obj`, read from its matrix (must be up to date).
-inline Quat worldQuaternion(Node* obj, Quat& out) {
+// Returns `out` itself, same convention as above.
+inline Quat& worldQuaternion(Node* obj, Quat& out) {
   Vec3 p, s;
   obj->matrixWorld.decompose(p, out, s);
   return out;

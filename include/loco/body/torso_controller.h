@@ -97,6 +97,13 @@ class TorsoController {
   // like the pelvis roll): the clavicles apply it (see ArmController).
   double shoulderLineTilt = 0;
 
+  // Chest twist spring value (rad), i.e. `springs_.chestYaw.value`. The
+  // springs stay private, but the TS trunk test reads this one through a
+  // cast (`torso.springs.chestYaw.value`), so it is exposed for tests.
+  // (The geometric shoulder-line proxy is NOT the same quantity: it peaks
+  // at lag 0 in both TS and C++, while the spring peaks at lag 3.)
+  double chestYaw() const { return springs_.chestYaw.value; }
+
   // Returns spine, chest, neck and head to their rest pose (local).
   void reset();
 
