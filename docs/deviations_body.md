@@ -89,3 +89,15 @@ adaptations.
 ## Base layer
 
 - No base-layer bug was found while translating these six modules.
+
+## Coordinator fix (2026-11-28, LocomotionController integration)
+
+- `BodyController::dirAt` return type changed from `Vec3` (by value) to
+  `Vec3&`: TS `dirAt(yaw, out)` returns `out` itself (three.js convention),
+  and `predict` chains `.multiplyScalar(speed)` on the result — with a
+  by-value return that scaled a temporary copy, leaving `outVelocity` at unit
+  length regardless of speed. Returning the reference restores TS semantics;
+  the returned reference always aliases the caller-owned `out` argument, so
+  no lifetime issue. See `docs/deviations_locomotion.md` §6 for the observed
+  effect (character stepping in place, never idle) and the removed
+  `predictBody` workaround.

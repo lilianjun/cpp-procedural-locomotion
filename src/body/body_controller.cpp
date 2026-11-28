@@ -294,7 +294,7 @@ double BodyController::predict(double duration, Vec3& outDisplacement, Vec3& out
   return yaw + offset - state.facingOffset;
 }
 
-Vec3 BodyController::dirAt(double yaw, Vec3& out) {
+Vec3& BodyController::dirAt(double yaw, Vec3& out) {
   return out.copy(state.travel).applyAxisAngle(Vec3(0, 1, 0), yaw);
 }
 

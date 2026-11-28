@@ -245,7 +245,10 @@ class BodyController {
   void updateAirborne(double dt);
 
   // Direction of travel after turning `yaw` rad relative to the current one.
-  Vec3 dirAt(double yaw, Vec3& out);
+  // Returns `out` itself (same object), matching the TS three.js convention
+  // where `out.copy(...).applyAxisAngle(...)` returns `out`: callers chain
+  // `.multiplyScalar(...)` on the result and it must land in `out`.
+  Vec3& dirAt(double yaw, Vec3& out);
 
   // One integration step of `facingOffset` towards `facingTarget`: like the
   // turn (`turnSpeed`, `turnAcceleration`), without the limit of the lateral
