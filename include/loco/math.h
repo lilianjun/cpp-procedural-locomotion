@@ -153,6 +153,7 @@ class Vec3 {
     return *this;
   }
   Vec3& setFromMatrixPosition(const Mat4& m);
+  Vec3& setFromMatrixScale(const Mat4& m);
   double angleTo(const Vec3& v) const {
     const double denominator = std::sqrt(lengthSq() * v.lengthSq());
     if (denominator == 0) return kPi / 2.0;
@@ -540,6 +541,12 @@ inline Vec3& Vec3::setFromMatrixPosition(const Mat4& m) {
   y = m.e[13];
   z = m.e[14];
   return *this;
+}
+
+inline Vec3& Vec3::setFromMatrixScale(const Mat4& m) {
+  return set(std::sqrt(m.e[0] * m.e[0] + m.e[1] * m.e[1] + m.e[2] * m.e[2]),
+             std::sqrt(m.e[4] * m.e[4] + m.e[5] * m.e[5] + m.e[6] * m.e[6]),
+             std::sqrt(m.e[8] * m.e[8] + m.e[9] * m.e[9] + m.e[10] * m.e[10]));
 }
 
 inline Mat4& Mat4::invert() {

@@ -77,6 +77,19 @@ class Node {
     inv.invert();
     return v.applyMatrix4(inv);
   }
+  // THREE.Object3D.localToWorld.
+  Vec3& localToWorld(Vec3& v) {
+    updateWorldMatrix(true, false);
+    return v.applyMatrix4(matrixWorld);
+  }
+  // THREE.Object3D.getWorldScale.
+  Vec3& getWorldScale(Vec3& out) {
+    updateWorldMatrix(true, false);
+    Vec3 p;
+    Quat q;
+    matrixWorld.decompose(p, q, out);
+    return out;
+  }
 };
 
 }  // namespace loco
