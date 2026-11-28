@@ -1,0 +1,1 @@
+/usr/bin/c++ -O2 -g -DNDEBUG -fsanitize=address,undefined CMakeFiles/loco_tests.dir/tests/main.cpp.o CMakeFiles/loco_tests.dir/tests/test_config.cpp.o CMakeFiles/loco_tests.dir/tests/test_math.cpp.o -o loco_tests  libloco.a 
